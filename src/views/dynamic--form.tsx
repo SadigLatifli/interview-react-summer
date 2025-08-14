@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type React from "react";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,6 @@ interface ParentItem {
   value: string;
   children: ChildItem[];
 }
-
 
 // * REQUIREMENTS:
 // * 1. Create a form with parent-child relationship (2 levels only)
@@ -39,17 +38,51 @@ export default function DynamicForm() {
 
   const generateId = () => Math.random().toString(36).substr(2, 9);
 
-  const addParent = () => {};
+  const addParent = () => {
+    setParents((prev) => [
+      ...prev,
+      { id: generateId(), value: "", children: [] },
+    ]);
+    console.log([...parents, { id: generateId(), value: "", children: [] }]);
+  };
 
-  const removeParent = () => {};
+  const removeParent = (parentId: string) => {
+    setParents((prev) => prev.filter((item) => item.id !== parentId));
+  };
 
-  const updateParentValue = () => {};
+  const updateParentValue = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    idx: string
+  ) => {
+    const filteredValues = parents.find((item) => item.id === idx);
+    if (filteredValues) {
+      filteredValues.value = e.target.value;
+      setParents((prev)=>([...prev.filter(item=>item.id!==idx), filteredValues]))
+    };
+  };
 
-  const addChild = () => {};
+  const addChild = (parentId: string) => {
+    const newValues = parents.find((item) => item.id === parentId);
+    const news = parents.filter((item) => item.id !== parentId);
+    if (newValues) {
+      newValues.children.push({ id: generateId(), value: "" });
+      setParents([...news, newValues]);
+    }
+  };
 
-  const removeChild = () => {};
+  const removeChild = (parentId: string, childId: string) => {
+    const changedState = parents;
+    const findParent = changedState.find((item) => item.id === parentId);
+    if (findParent) {
+      changedState.find(item=>item.id === parentId ? item.children = item.children.filter((sub) => sub.id !== childId) : item.children);
+    };
 
-  const updateChildValue = () => {};
+    setParents(changedState)
+  };
+
+  const updateChildValue = (parentId:string, childInputValue:string) => {
+    
+  };
 
   const handleSubmit = () => {};
 
@@ -70,7 +103,7 @@ export default function DynamicForm() {
                     type="button"
                     variant="destructive"
                     size="sm"
-                    onClick={() => removeParent()}
+                    onClick={() => removeParent(parent.id)}
                     className="p-0 w-8 h-8"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -84,14 +117,14 @@ export default function DynamicForm() {
                 <Input
                   placeholder={`Enter parent ${parentIndex + 1} value`}
                   value={parent.value}
-                  onChange={() => updateParentValue()}
+                  onChange={(e) => updateParentValue(e, parent.id)}
                   className="flex-1"
                 />
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => addChild()}
+                  onClick={() => addChild(parent.id)}
                   className="px-3 h-10"
                 >
                   <Plus className="mr-1 w-4 h-4" />
@@ -109,7 +142,7 @@ export default function DynamicForm() {
                       <Input
                         placeholder={`Child ${childIndex + 1} value`}
                         value={child.value}
-                        onChange={() => updateChildValue()}
+                        onChange={(e) => updateChildValue(parent.id, e.target.value)}
                         className="flex-1"
                         size={16}
                       />
@@ -117,7 +150,7 @@ export default function DynamicForm() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        onClick={() => removeChild()}
+                        onClick={() => removeChild(parent.id, child.id)}
                         className="p-0 w-8 h-8 text-destructive hover:text-destructive"
                       >
                         <X className="w-4 h-4" />
