@@ -39,19 +39,79 @@ export default function DynamicForm() {
 
   const generateId = () => Math.random().toString(36).substr(2, 9);
 
-  const addParent = () => {};
+  const addParent = () => {
+      setParents((prev) => [
+          ...prev,
+          {
+              id: generateId(),
+              value: "",
+              children: [],
+          },
+      ]);
+  };
 
-  const removeParent = () => {};
+  const removeParent = () => {
+    setParents((prev) => prev.slice(0, -1));
+  };
 
-  const updateParentValue = () => {};
+  const updateParentValue = (parentId: string, newValue: string) => {
+    setParents((prev) =>
+      prev.map((parent) =>
+        parent.id === parentId ? { ...parent, value: newValue } : parent
+      )
+    );
+  };
 
-  const addChild = () => {};
+  const addChild = (parentId: string) => {
+    setParents((prev) =>
+      prev.map((parent) =>
+        parent.id === parentId
+          ? {
+              ...parent,
+              children: [
+                ...parent.children,
+                {
+                  id: generateId(),
+                  value: "",
+                },
+              ],
+            }
+          : parent
+      )
+    );
+  };
 
-  const removeChild = () => {};
+  const removeChild = (parentId: string, childId: string) => {
+    setParents((prev) =>
+      prev.map((parent) =>
+        parent.id === parentId
+          ? {
+              ...parent,
+              children: parent.children.filter((child) => child.id !== childId),
+            }
+          : parent
+      )
+    );
+  };
 
-  const updateChildValue = () => {};
+  const updateChildValue = (parentId: string, childId: string, newValue: string) => {
+    setParents((prev) =>
+      prev.map((parent) =>
+        parent.id === parentId
+          ? {
+              ...parent,
+              children: parent.children.map((child) =>
+                child.id === childId ? { ...child, value: newValue } : child
+              ),
+            }
+          : parent
+      )
+    );
+  };
 
-  const handleSubmit = () => {};
+  const handleSubmit = () => {
+    console.log("Form submitted:", parents);
+  };
 
   const resetForm = () => {};
 
@@ -82,16 +142,16 @@ export default function DynamicForm() {
             <CardContent className="space-y-4">
               <div className="flex items-center gap-2">
                 <Input
-                  placeholder={`Enter parent ${parentIndex + 1} value`}
+                  placeholder={`Enter parent ${parentIndex + 1} value 66`}
                   value={parent.value}
-                  onChange={() => updateParentValue()}
+                  onChange={(e) => updateParentValue(parent.id, e.target.value)}
                   className="flex-1"
                 />
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => addChild()}
+                  onClick={() => addChild(parent.id)}
                   className="px-3 h-10"
                 >
                   <Plus className="mr-1 w-4 h-4" />
@@ -109,7 +169,7 @@ export default function DynamicForm() {
                       <Input
                         placeholder={`Child ${childIndex + 1} value`}
                         value={child.value}
-                        onChange={() => updateChildValue()}
+                        onChange={(ev) => updateChildValue(parent.id, child.id, ev.target.value)}
                         className="flex-1"
                         size={16}
                       />
@@ -117,7 +177,7 @@ export default function DynamicForm() {
                         type="button"
                         variant="ghost"
                         size="sm"
-                        onClick={() => removeChild()}
+                        onClick={() => removeChild(parent.id, child.id)}
                         className="p-0 w-8 h-8 text-destructive hover:text-destructive"
                       >
                         <X className="w-4 h-4" />
@@ -151,7 +211,7 @@ export default function DynamicForm() {
           Reset Form
         </Button>
 
-        <Button type="submit" className="min-w-[140px]">
+        <Button   onClick={handleSubmit} className="min-w-[140px]">
           Submit Form
         </Button>
       </div>
